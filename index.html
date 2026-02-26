@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Congratulations on your graduation! 🎓</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@300;500;700&family=Charm:wght@400;700&family=Playfair+Display:italic&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2d3436;
+            --accent: #b08968; 
+            --bg: #fdfaf6;
+            --transition-speed: 0.8s;
+        }
+
+        body, html {
+            margin: 0; padding: 0; min-height: 100vh;
+            font-family: 'Mali', cursive; background: var(--bg);
+            color: var(--primary); overflow-x: hidden;
+        }
+
+        /* ปุ่มคุมเสียง (Floating Audio Control) */
+        #music-control {
+            position: fixed; bottom: 20px; right: 20px; z-index: 1000;
+            background: white; border: 1px solid var(--accent);
+            width: 45px; height: 45px; border-radius: 50%;
+            display: none; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* คัดซีน */
+        #cutscene {
+            position: fixed; top: 0; left: -100%; width: 100%; height: 100%;
+            background: #f4ece1; z-index: 999;
+            display: flex; align-items: center; justify-content: center;
+            transition: left var(--transition-speed) cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        #cutscene.active { left: 0; }
+        .cutscene-logo { font-family: 'Charm'; font-size: 3rem; color: var(--accent); }
+
+        .container {
+            max-width: 1100px; margin: 0 auto; padding: 40px 20px;
+            min-height: 100vh; display: flex; flex-direction: column;
+        }
+
+        /* หน้าแรกที่มีปุ่มเริ่ม */
+        #start-screen {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background: var(--bg); z-index: 2000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        header { text-align: center; margin-bottom: 40px; }
+        header h1 { font-family: 'Charm', cursive; font-size: 4rem; margin: 0; color: var(--accent); }
+
+        .memories-page { display: none; }
+        .memories-page.active { display: block; }
+
+        .grid-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; padding: 20px; }
+        .grid-7 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; padding: 20px; }
+        .grid-7 .photo-card:nth-child(1), .grid-7 .photo-card:nth-child(2), .grid-7 .photo-card:nth-child(3) { grid-column: span 2; }
+        .grid-7 .photo-card:nth-child(4), .grid-7 .photo-card:nth-child(5) { grid-column: span 3; }
+        .grid-7 .photo-card:nth-child(6), .grid-7 .photo-card:nth-child(7) { grid-column: span 3; }
+
+        .photo-card {
+            background: white; padding: 12px 12px 35px 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid #f0f0f0; transition: 0.5s;
+            opacity: 0; transform: translateY(20px);
+            position: relative;
+        }
+        .active .photo-card { opacity: 1; transform: translateY(0); }
+        .photo-card img { width: 100%; height: 250px; object-fit: cover; display: block; }
+
+        .final-hero { text-align: center; padding: 20px 0; }
+        .final-frame {
+            display: inline-block; background: white; padding: 20px 20px 80px 20px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.1);
+            position: relative; border: 1px solid #e0e0e0; max-width: 90%;
+        }
+        .final-frame img { width: 100%; max-height: 550px; object-fit: contain; }
+        .final-title { font-family: 'Charm'; font-size: 5rem; color: var(--accent); margin-top: 40px; }
+
+        .btn-premium {
+            background: transparent; border: 1px solid var(--accent);
+            color: var(--accent); padding: 12px 40px; cursor: pointer;
+            font-family: 'Mali'; letter-spacing: 2px; transition: 0.4s;
+        }
+        .btn-premium:hover { background: var(--accent); color: white; }
+
+        @media (max-width: 768px) {
+            .grid-6, .grid-7 { grid-template-columns: repeat(2, 1fr); }
+            .grid-7 .photo-card { grid-column: span 2 !important; }
+            .final-title { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="music-control" onclick="toggleMusic()">🎵</div>
+
+    <div id="start-screen">
+        <h1 style="font-family:'Charm'; font-size: 4rem; color: var(--accent);">Our Journey</h1>
+        <p style="margin-bottom: 30px; letter-spacing: 2px;">READY TO RECALL?</p>
+        <button class="btn-premium" onclick="startExperience()">START & PLAY MUSIC</button>
+    </div>
+
+    <div id="cutscene">
+        <div class="cutscene-logo">Our Journey...</div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1 id="title">Congratulations on your graduation!</h1>
+            <p id="subtitle">The Beginning</p>
+        </header>
+        <div id="pages-container"></div>
+        <div class="nav" style="text-align: center; margin-top: auto; padding: 50px 0; display: flex; justify-content: center; gap: 30px;">
+            <button class="btn-premium" id="prevBtn" onclick="triggerPageChange(-1)">PREVIOUS</button>
+            <button class="btn-premium" id="nextBtn" onclick="triggerPageChange(1)">NEXT CHAPTER</button>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const totalPages = 6;
+        const audio = document.getElementById('bgMusic');
+
+        function startExperience() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('music-control').style.display = 'flex';
+            audio.play();
+            init();
+        }
+
+        function toggleMusic() {
+            if (audio.paused) { audio.play(); } 
+            else { audio.pause(); }
+        }
+
+        function init() {
+            const container = document.getElementById('pages-container');
+            for (let p = 1; p <= 4; p++) { createPage(p, 6, container, "grid-6"); }
+            createPage(5, 7, container, "grid-7");
+            
+            const final = document.createElement('div');
+            final.className = 'memories-page';
+            final.id = 'page-6';
+            final.innerHTML = `
+                <div class="final-hero">
+                    <div class="final-frame">
+                        <img src="32.jpg" alt="Our Best Memory" onerror="this.src='https://via.placeholder.com/600x800?text=Final+Photo+32.jpg'">
+                        <p style="margin-top:25px; color:#aaa; letter-spacing:8px; font-size: 0.8rem;">EST. 2026 • GRADUATION</p>
+                    </div>
+                    <div class="final-title">เพื่อนกันตลอดไป</div>
+                </div>`;
+            container.appendChild(final);
+            updateView();
+        }
+
+        function createPage(pageNum, count, container, gridClass) {
+            const page = document.createElement('div');
+            page.className = `memories-page`;
+            page.id = `page-${pageNum}`;
+            const grid = document.createElement('div');
+            grid.className = gridClass;
+            let start = (pageNum === 5) ? 25 : (pageNum - 1) * 6 + 1;
+            let end = start + count - 1;
+            for (let i = start; i <= end; i++) {
+                const card = document.createElement('div');
+                card.className = 'photo-card';
+                card.style.transitionDelay = `${(i % 6) * 0.1}s`;
+                card.innerHTML = `<img src="${i}.jpg" onerror="this.src='https://via.placeholder.com/400x500?text=Photo+${i}'">`;
+                grid.appendChild(card);
+            }
+            page.appendChild(grid);
+            container.appendChild(page);
+        }
+
+        function triggerPageChange(step) {
+            const cutscene = document.getElementById('cutscene');
+            cutscene.classList.add('active');
+            setTimeout(() => {
+                currentPage += step;
+                if(currentPage > totalPages) currentPage = 1;
+                updateView();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 500); 
+            setTimeout(() => { cutscene.classList.remove('active'); }, 1100);
+        }
+
+        function updateView() {
+            document.querySelectorAll('.memories-page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${currentPage}`).classList.add('active');
+            document.getElementById('prevBtn').disabled = (currentPage === 1);
+            document.getElementById('nextBtn').innerText = (currentPage === totalPages) ? "REWATCH" : "NEXT CHAPTER";
+            document.getElementById('subtitle').innerText = (currentPage < 6) ? `Chapter ${currentPage}` : `Final Memory`;
+            document.getElementById('title').style.display = (currentPage === 6) ? 'none' : 'block';
+        }
+    </script>
+</body>
+</html>
